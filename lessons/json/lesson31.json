@@ -1,15 +1,17 @@
 {
     "PAS/EUFT": "passivité",
-    "EUPB/WAPBT/EUFT": "inventivité"
-}{
+    "EUPB/WAPBT/EUFT": "inventivité",
     "TPROEURD": "froideur",
     "REURG": "rigueur",
     "ARD/AO*R": "ardeur",
     "STKEURD": "décideur",
-    "WEURG": "vigueur"
-}{
+    "WEURG": "vigueur",
     "STKWOE": "défaut",
     "STKWAPB": "défend",
     "STKWOUL": "défoule",
-    "STKWAEURL": "déferle"
+    "STKWAEURL": "déferle",
+    "SUP/AO*R": "supérieure",
+    "SPREU/AO*R": "supérieure",
+    "SPREU/AOR": "supérieur",
+    "ARD/AOR": "ardeur"
 }

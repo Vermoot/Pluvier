@@ -13,11 +13,14 @@ class Word:
             self.genre = genre
             self.number = number
             self.info_verb = info_verb
-            self.syll = syll
+#            self.syll = syll
+            self.syll = syll.replace('_','').replace('#','')
 #            self.syll = self.syll.replace('o-pi','oip')
 #            self.syll = syll.replace('o-li','oil')
 
-            self.orthosyll = orthosyll
+#            self.orthosyll = orthosyll
+            self.orthosyll = self.syll
+            self.orthosyll = orthosyll.replace('_','').replace('#','')
             self.frequence = float(frequence)
         def __str__(self):
                 print("word", self.word)
@@ -38,14 +41,17 @@ class Word:
         def is_infinitif(self):
                 return 'inf' in self.info_verb
 
+        def is_feminin(self):
+                return 'f' in self.genre
 
         def has_noinfoverb(self):
                 return ''  == self.info_verb
 
         def is_passe_compose(self):
                 if 'ADJ' in self.info_verb:
-                        return false
+                        return False
                 return 'pas' in self.info_verb and self.word.endswith('é')
+#                return 'par:pas' in self.info_verb
 
         def is_imparfait(self):
                 return ':imp' in self.info_verb
@@ -70,12 +76,14 @@ class Word:
                 return '2s' in self.info_verb and 'imp:pre:2s' not in self.info_verb
 
         def is_participe_present(self):
-#                return 'par' in self.info_verb and
                 return self.is_verb() and self.word.endswith('ant')
+#                return 'par:pre' in self.info_verb
 
         def is_vous_ind_present(self):
                 return ('imp' in self.info_verb
                         or 'ind' in self.info_verb) and self.word.endswith('ez')
+
+#                return 'ind:pre:2p' in self.info_verb
 
         def is_vous_futur(self):
                 return 'fut:2p' in self.info_verb and self.word.endswith('ez')

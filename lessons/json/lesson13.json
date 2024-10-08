@@ -3,44 +3,40 @@
     "TPAUT": "fuite",
     "TPRAEU": "frais",
     "TOPB": "ton",
-    "TPOPB": "fond"
-}{
+    "TPOPB": "fond",
     "R-L/WE": "relevé",
-    "R-LGS": "relation"
-}{
+    "R-LGS": "relation",
     "PAE": "pied",
     "HAER": "hier",
     "SHRAR/AE": "salarié",
     "SAEL": "ciel",
     "PAES": "pièce",
-    "TAERS": "tierce"
-}{
+    "TAERS": "tierce",
     "K-S/A*ER": "caissière",
     "WOEUL/AER": "voilier",
-    "TE/A*ER": "théière"
-}{
-    "TKRABL": "diable"
-}{
+    "TE/A*ER": "théière",
+    "TKRABL": "diable",
     "KRABG/-S": "craquait",
     "PAS/-S": "passait",
-    "KOUR/-S": "courait"
-}{
+    "KOUR/-S": "courait",
     "KRABG/-RS": "craquerait",
     "KOU/-RS": "courrait",
-    "PAS/-RS": "passerait"
-}{
-    "TEUR/AEU": "tiret",
+    "PAS/-RS": "passerait",
+    "TEUR/AEU": "tirai",
     "TEUR/-S": "tirait",
     "SORB/AEU": "sorbet",
-    "TPEUL/AEU": "filet"
-}{
+    "TPEUL/AEU": "filet",
     "KREU/-G": "criant",
     "SA/-G": "saillant",
-    "KOUR/-G": "courant"
-}{
+    "KOUR/-G": "courant",
     "SEBLG": "séquelle",
-    "HR-BLG": "lequel"
-}{
+    "HR-BLG": "lequel",
     "TRARP": "trappeur",
-    "RAURL": "râleur"
+    "RAURL": "râleur",
+    "TEUR/AEUT": "tirait",
+    "TEUR/AEUS": "tirais",
+    "TEUR/A*EUS": "tirais",
+    "TEUR/A*EUPBT": "tiraient",
+    "APL/AEU": "appelai",
+    "TEUR/A*EU": "tirai"
 }

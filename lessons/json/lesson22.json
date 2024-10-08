@@ -2,16 +2,12 @@
     "PWOB": "bonne",
     "SKWROEB": "jaune",
     "SKWRAOB": "jeune",
-    "SKWRAOBS": "jeunesse"
-}{
+    "SKWRAOBS": "jeunesse",
     "PHAEPB": "mien",
     "PHAEB": "mienne",
-    "HRAEPB": "lien"
-}{
-    "TPAOUB": "fouine"
-}{
-    "TPUGZ": "fusion"
-}{
+    "HRAEPB": "lien",
+    "TPAOUB": "fouine",
+    "TPUGZ": "fusion",
     "SOLD": "solde",
     "TORS": "torse",
     "TPORPL": "forme",
@@ -29,5 +25,8 @@
     "HROPBG": "longue",
     "SOUFL": "souffle",
     "HAEURB": "herbe",
-    "OPT": "opte"
+    "OPT": "opte",
+    "TKOEUB": "douane",
+    "PHOEUB": "moine",
+    "PEUF/O*EUB": "pivoine"
 }

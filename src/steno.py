@@ -69,7 +69,7 @@ class OrthoSuffix(Ortho):
 
         def can_be_converted(self, word, syll):
                 for sound in self.sounds:
-                        print('closure', self.closure(word))
+                        Log('closure', self.closure(word))
                         if syll.endswith(sound) and self.closure(word):
                                 self.sound = sound
                                 return True
@@ -89,7 +89,7 @@ class OrthoPrefix(Ortho):
 
         def can_be_converted(self, word, syll):
                 for sound in self.sounds:
-                        if syll.startswith(sound) :
+                        if syll.startswith(sound) and self.closure(word):
                                 self.sound = sound
                                 return True
                 return False
@@ -176,6 +176,8 @@ class Steno:
                 'z' : 'SWR',
                 'a':'A|AE/',
                 'e':'E',
+                'm':'PH',
+                'v°n':'WH',   # ven (venait = WH-S), avant 'v' : sinon W + -B (W-B/-S)
                 'v':'W'
         }
 
@@ -183,15 +185,18 @@ class Steno:
                 'multi' :OrthoPrefix('mylti', 'PHULT'),
 
                 'égal' : OrthoPrefix('egal', 'AELG'),
+                'affli' : OrthoPrefix('afli', 'TPHRAEU'),
+                'afflu' : OrthoPrefix('afly', 'TPHRAU'),
+                'aff' : OrthoPrefix('af', 'TPA').with_condition(lambda word: not word.word.startswith(('affr', 'affl'))),
 
                 'corr' : OrthoPrefix('kOR', 'KR'),
                 'coll' : OrthoPrefix('kOl', 'KHR'),
                 "comm" : OrthoPrefix('kom|kOm','KPH'),
 #                "cont" : OrthoPrefix('k§t','KOEPB/T|KOPB/T|ST'),
-                "cons" : OrthoPrefix('k§s','KOEPBS/|KOPBS|SK'),
-                "cont" : OrthoPrefix('k§t','KOEPBT/|KOPBT|ST'),
+                "cons" : OrthoPrefix('k§s','KOPBS|SK'),
+                "cont" : OrthoPrefix('k§t','KOPBT|ST'),
                 "com" : OrthoPrefix('k§','K*/|K'),
-                "con" : OrthoPrefix('k§','KOEPB/|KOPB'),
+                "con" : OrthoPrefix('k§','KOPB'),
                 'inter' : OrthoPrefix('5tER', 'EUPBTS'), #SPWR
                 'ind' : OrthoPrefix('5d', 'SPW'),
                 'end' : OrthoPrefix('@d', 'SPW'),
@@ -274,7 +279,10 @@ class Steno:
                 "ain" : OrthoSuffix("5", "IN"),
                 'cte' : OrthoSuffix('kt', 'KT'),
                 "ène" : OrthoSuffix("En","/*EB"),
-#                "eur" : OrthoSuffix("9R","-AO*R"),
+                "ieure" : OrthoSuffix("j9R","/AO*EUR"),
+                "ieur" : OrthoSuffix("j9R","/AOEUR"),
+
+
 
                 "uelle" : OrthoSuffix("yEl|8El","/*UL|/W*EL").set_mandatory(),
                 "uel" : OrthoSuffix("yEl|8El","/UL|/WEL").set_mandatory(),
@@ -316,9 +324,26 @@ class Steno:
         # - for right hand
         # | for multiple choices
         SUFFIXES = {
+                # io en fin de mot : AO, la consonne commence l'accord (TAO : radio = RAOD, trio = TRAO)
+                # en tête : avant la règle "O" (adapt_phonetics change le o final en O)
+                "pj[oO]" : "/PAO",
+                "bj[oO]" : "/PWAO",
+                "tj[oO]" : "/TAO",
+                "dj[oO]" : "/TKAO",
+                "kj[oO]" : "/KAO",
+                "gj[oO]" : "/TKPWAO",
+                "fj[oO]" : "/TPAO",
+                "vj[oO]" : "/WAO",
+                "Sj[oO]" : "/SHAO",
+                "Zj[oO]" : "/SKWRAO",
+                "mj[oO]" : "/PHAO",
+                "nj[oO]" : "/TPHAO",
+                "lj[oO]" : "/HRAO",
+                "Rj[oO]" : "/RAO",
                 'm@tER' : '/PHAPBTS|-/PLTS',
                 'zERvasj§': '/FRBGS', #rvation
                 "pRasj§":"/RPGS",
+                'wajabl': '/OEUBL',
                 '@tER' : '-/PBTS|/APBTS',
                 'sjasj§': '/SRAGS', #ciation
                 'pasj§' :  '-PGS', # preocuppation
@@ -396,6 +421,24 @@ class Steno:
                 "vwaR" : "-/FRS",
 
                 "Ribl" : "-/RBL",
+
+                # consonne + ion : la consonne commence l'accord de ion, comme TAO (camion = …/PHAOPB)
+                "pj§" : "/PAOPB",
+                "bj§" : "/PWAOPB",
+                "tj§" : "/TAOPB",
+                "dj§" : "/TKAOPB",
+                "kj§" : "/KAOPB",
+                "gj§" : "/TKPWAOPB",
+                "fj§" : "/TPAOPB",
+                "vj§" : "/WAOPB",
+                "Sj§" : "/SHAOPB",
+                "Zj§" : "/SKWRAOPB",
+                "mj§" : "/PHAOPB",
+                "nj§" : "/TPHAOPB",
+                "lj§" : "/HRAOPB",
+                "Rj§" : "/RAOPB",
+                "Ej§" : "AOPB",  # crayon = KRAOPB, rayon = RAOPB (TAO)
+                "j§" : "AOPB",   # ion dans l'accord, comme TAO (camion, lion = HRAOPB) ; avant /AOPB|/KWROPB
                 "@tR" : "-/PBTS", #-ntre
                 "stR" : "-/TS", #-stre
                 "RtR" : "-/RTS", #-rtre
@@ -412,16 +455,17 @@ class Steno:
                 "jE": "AE",     
                 'st' : '-/FT',#new rule
 #                "st" : "-*S",
-                "t@" : "TAN", #content
+                "t@" : "/TAPB|-GT", #content
                 "ve": "/WE", # releve
                 "iN§" : "/HO*PB", #bourguignon
+#                "j§" : "/KWROPB|/AOPB", #bourguignon
                 "N§" : "/HO*PB", #bourguignon
                 "@Z" :"/APBLG", # ange
                 "5Z" :"/EUPBLG", # linge
-                "§t" : "/OFRPT", # prompte
+                "§pt" : "/OFRPT", # prompte
                 "5p" : "/EUFRP",
                 '@pl' : "/AFRPL",
-                "9R":"/AO*R",
+                "9R":"/AOR",
                 'oo' : 'O',    #zoo
                 "je": "AE",     # pied
                 '@p' : '/AFRP' , #campe
@@ -494,9 +538,10 @@ class Steno:
                 "Et" : "/AEUT",
                 "mn" : "/KH|MN",
 #                'El' :'-/FL',
+#                "E" : "-/S",
                 "E" : "/AEU",
                 "e" : "-/D",
-                "n" : "n",
+                "(?<!v°)n" : "n",   # pas le n de « ven » (venait = WH-S, pas W-B/-S)
                 'j' : '-/LZ',
                 "§" : "OPB|/*PB",
 #                "sm" : "-/FP",
@@ -512,6 +557,7 @@ class Steno:
                 'k' : 'K',
 
         }
+        SYLL_SEPARATOR='|'
         words = []
         suffix = ""
         needs_star = False
@@ -544,12 +590,31 @@ class Steno:
         def ortho_ending(self, word, init_word) :
                 return (word != init_word) and not word.endswith('nt') and not word.endswith('s') and not word.endswith('he') #and not word.endswith('lle')
         
+        # index of the corpus, built once per corpus list instead of scanning it for every word
+        _index = None
+
+        def corpus_index(self):
+                index = Steno._index
+                if index is None or index['corpus'] is not self.words or index['size'] != len(self.words):
+                        by_syll = {}
+                        by_word = {}
+                        verb_by_word = {}
+                        for word in self.words:
+                                by_syll.setdefault(word.syll, []).append(word)
+                                by_word.setdefault(word.word, []).append(word)
+                                if word.word not in verb_by_word and word.is_verb():
+                                        verb_by_word[word.word] = word
+                        index = {'corpus': self.words, 'size': len(self.words),
+                                 'by_syll': by_syll, 'by_word': by_word, 'verb_by_word': verb_by_word}
+                        Steno._index = index
+                return index
+
         def find_all_same_syll(self, myword) :
                 same_words = []
                 if self.homophones:
                         return self.homophones
-                for word in self.words:
-                        if ((word.syll == myword.syll) and self.ortho_ending(word.word, myword.word)):
+                for word in self.corpus_index()['by_syll'].get(myword.syll, []):
+                        if self.ortho_ending(word.word, myword.word):
                                 same_words.append(word)
                 
                 for word in same_words:
@@ -560,11 +625,7 @@ class Steno:
         def find_same_word_verb(self, myword) :
                 if not self.force_verb:
                         return myword
-                same_words = []
-                for word in self.words:
-                        if word.word == myword.word and word.is_verb():
-                                return word
-                return myword
+                return self.corpus_index()['verb_by_word'].get(myword.word, myword)
 
         def find_same_word_not_verb(self, myword) :
                 if not self.force_noun:
@@ -583,9 +644,9 @@ class Steno:
                         
 
         def remove_last_syll(self, syll):
-                sylls = syll.split('-')
+                sylls = syll.split(self.SYLL_SEPARATOR)
                 sylls.pop()
-                return "-".join(sylls)
+                return self.SYLL_SEPARATOR.join(sylls)
 
         # def orth_ending_iere(self,word, pattern):
         #         if word.endswith('ière'):
@@ -708,7 +769,7 @@ class Steno:
                                 
                 if word.word.endswith('ette'):
                         self.ending = "/*T"
-                        if word.syll.endswith('Et') :
+                        if word.phonetics.endswith('Et') :
                                 Log('Fini par et')
                                 self.ending_syll = phonetics[:-2]
                         return self.create_cutword(phonetics,self.ending_syll,self.ending_syll,self.ending)
@@ -802,7 +863,15 @@ class Steno:
                                 cutword= self.create_cutword(phonetics,self.ending_syll,self.ending_syll,self.ending,True)
   #                              cutword.mandatory=True
                                 return cutword
-                if verb_word.ending_with('iont'):
+                if verb_word.ending_with('iont') :
+                        self.ending = "AOPBT"
+                        self.ending_syll = phonetics[:-2]
+                        if phonetics.endswith('ij§'):
+                                self.ending_syll = phonetics[:-3]
+                        cutword= self.create_cutword(phonetics,self.ending_syll,self.ending_syll,self.ending,True)
+   #                     cutword.mandatory=True
+                        return cutword
+                if verb_word.ending_with('ions') :
                         self.ending = "AOPB"
                         self.ending_syll = phonetics[:-2]
                         if phonetics.endswith('ij§'):
@@ -819,17 +888,17 @@ class Steno:
 #                                self.ending = "/-RPB"
                                 self.ending_syll = phonetics[:-2]
                                 cutword= self.create_cutword(phonetics,self.ending_syll,self.ending_syll,self.ending,True)
-    #                            cutword.mandatory=True
+ #                            cutword.mandatory=True
                                 return cutword
 
 
 
                         if ( verb_word.word.endswith('rait')) and verb_word.syll.endswith('E') :
-                                self.ending = "-RS"
+                                self.ending = "/-RS"
 
                                 self.ending_syll = phonetics[:-2]
                                 cutword= self.create_cutword(phonetics,self.ending_syll,self.ending_syll,self.ending,True)
-     #                           cutword.mandatory=True
+                                cutword.mandatory=True
                                 return cutword
 
                         if verb_word.syll.endswith('RE') :
@@ -905,36 +974,35 @@ class Steno:
                         return cutword
 
 
-                if verb_word.ending_with('ais'):
+                if verb_word.ending_with('ait'):
 #                if verb_word.is_imparfait():
                         Log('imparfait')
-                        self.ending = "/-S"
-#                        self.ending = "/AEUS"
+                        self.ending = "-S"
                         if verb_word.syll.endswith('E') :
                                 self.ending_syll = phonetics[:-1]
                         cutword= self.create_cutword(phonetics,self.ending_syll,self.ending_syll,self.ending,True,True)
-              #          cutword.mandatory=True
+                        cutword.mandatory=True
                         return cutword
 
                 if verb_word.ending_with('ai'):
 #                if verb_word.is_imparfait():
                         Log('futur')
-                        self.ending = "/-S"
-#                        self.ending = "/AEU"
+ #                       self.ending = "/-S"
+                        self.ending = "AEU"
                         if verb_word.syll.endswith('E') :
                                 self.ending_syll = phonetics[:-1]
                         cutword= self.create_cutword(phonetics,self.ending_syll,self.ending_syll,self.ending,True,True)
-               #         cutword.mandatory=True
+                        cutword.mandatory=True
                         return cutword
 
-                if verb_word.ending_with('ait'):
+                if verb_word.ending_with('ais'):
 #                        if verb_word.is_third_person_singular():
-#                                self.ending = "/AEUT"
+                        self.ending = "AEUS"
                         if verb_word.syll.endswith('E')  or verb_word.syll.endswith('e') :
                                 self.ending_syll = phonetics[:-1]
-                        self.ending = "/-S"
+#                       
                         cutword= self.create_cutword(phonetics,self.ending_syll,self.ending_syll,self.ending, True)
-                #        cutword.mandatory=True
+                        cutword.mandatory=True
                         return cutword
 
 
@@ -951,18 +1019,18 @@ class Steno:
                 if verb_word.ending_with('aient'):
 #                        if verb_word.is_third_person_plural():
 #                                self.ending = "AEUPBT"
-                        self.ending = "/AEUPBT"
+                        self.ending = "AEUPBT"
                         if verb_word.syll.endswith('E') :
                                 self.ending_syll = phonetics[:-1]
                                 cutword = self.create_cutword(phonetics,self.ending_syll,self.ending_syll,self.ending,True)
-                  #              cutword.mandatory=True
+                                cutword.mandatory=True
                                 return cutword
 
 
                 if verb_word.ending_with('ent'):
 #                        if verb_word.is_third_person_singular():
 #                                self.ending = "/AEUT"
-                        if verb_word.syll.endswith('E') :
+                        if verb_word.syll.endswith('E') or verb_word.syll.endswith('@') :
                                 self.ending_syll = phonetics[:-1]
                         self.ending = "/-PBT"
                         cutword = self.create_cutword(phonetics,self.ending_syll,self.ending_syll,self.ending,True)
@@ -1009,9 +1077,8 @@ class Steno:
                         self.pronoun = find_word.split(' ')[0]
                         find_word = find_word.split(' ')[1]
                         
-                for word in self.words:
-                        if (word.word == find_word):
-                                finds.append(word)
+                # index par mot (même ordre que le lexique) au lieu de parcourir tout le corpus
+                finds = self.corpus_index()['by_word'].get(find_word, [])
                 for find_word in finds:
                         if find_word.cgram != "VER":
                                 return copy.copy(find_word)
@@ -1059,6 +1126,9 @@ class Steno:
                         if len(re.split(suffix[0]+"$", phoneme))>1:
                                 cutword.set_remains(re.split(suffix[0]+"$", phoneme)[0])
                                 cutword.set_replaced_by(suffix[0],suffix[1])
+                                if suffix[0] in self.ION_ONSETS:
+                                        # consonne + ion : accord à part, tel quel (camion = KA/PHAOPB)
+                                        cutword.set_separate_stroke()
                                 self.suffix = suffix[1]
                                 return cutword
 #                                return re.split(suffix[0]+"$", new_word)[0]
@@ -1172,10 +1242,19 @@ class Steno:
                 Log('ORTHO SUFFIXE mandatory ' ,mandatory)
                 if (mandatory):
                         return mylist
-                cutword = self.suffixes(phoneme,  self.SUFFIXES)
+                table = self.SUFFIXES
+                if word.is_verb():
+                        table = self.SUFFIXES_VERBES()
+                cutword = self.suffixes(phoneme,  table)
                 if (cutword.has_found()) :
                         Log('found cutwor:',vars(cutword))
                         mylist.extend(cutword.generate())
+                        if cutword.replace in self.ION_ONSETS and cutword.replace.endswith('j§') or cutword.replace == 'Ej§':
+                                # garder aussi la forme KWR de la leçon 48 de TAO (union = UB/KWROPB)
+                                kwr = Cutword(phoneme)
+                                kwr.set_remains(phoneme[:-2])
+                                kwr.set_replaced_by('j§', '/KWROPB')
+                                mylist.extend(kwr.generate())
                         return mylist
 
 
@@ -1251,6 +1330,20 @@ class Steno:
                 phonetics = self.simple_o_when_o_ortho(phonetics, word)
                 phonetics=self.per_as_pr(phonetics,word)
                 return self.long_a_as_ui(phonetics, word)
+
+        def alone_suffix(self,ending):
+                alone = {
+                        'AEUS' : 'A*EUS',
+                        'AEUT' : 'A*EUT',
+                        'AEUPBT' : 'A*EUPBT',
+                }
+                Log('and--', ending)
+                for alone, replaced_by in alone.items():
+                        if alone == ending:
+                                return replaced_by
+
+                return ending
+
                         
 
         def concat_ending(self,word,ending):
@@ -1262,9 +1355,9 @@ class Steno:
                 Log('endstring',endstring)
 
                 if [char for char in   ['A', 'E', 'O' , 'U', '*' ,'-'] if  char in endstring]:
-                        return word+'/'+ending
+                        return word+'/'+self.alone_suffix(ending)
                 if ending[0]=='R'and 'R' in endstring :
-                        return word+'/'+ending
+                        return word+'/'+self.alone_suffix(ending)
                 Log('wtor',endstring)
                 return word+ending
 
@@ -1278,7 +1371,7 @@ class Steno:
                 remains = self.double_consonant_remove_woyel(initial_word.word, suffix.get_remains())
                 Log('trouve suffixes', remains)
                 
-                final_word= Steno_Encoding(remains, prefix.get_steno(), suffix).encode(chunks)
+                final_word= Steno_Encoding(remains, prefix.get_steno(), suffix).encode(chunks,initial_word)
                 if ending :
                         final_word = self.concat_ending(final_word, ending.get_steno())
                 return final_word
@@ -1314,9 +1407,10 @@ class Steno:
                                         Log('trouve suffixes', initial_word.word)
                                         remains = self.double_consonant_remove_woyel(initial_word.word, suffix.get_remains())
                                         Log('trouve suffixes', remains)
-                                        final_word= Steno_Encoding(remains, prefix.get_steno(), suffix).encode(Steno_Encoding.CHUNKS)
+                                        final_word= Steno_Encoding(remains, prefix.get_steno(), suffix).encode(Steno_Encoding.CHUNKS,initial_word)
+
                                         results.append(final_word)
-                                        final_word= Steno_Encoding(remains, prefix.get_steno(), suffix).encode(Steno_Encoding.MANDATORY_CHUNKS)
+                                        final_word= Steno_Encoding(remains, prefix.get_steno(), suffix).encode(Steno_Encoding.MANDATORY_CHUNKS,initial_word)
                                         results.append(final_word)
                                 
                 Log(results)
@@ -1327,8 +1421,54 @@ class Steno:
                         
                         Log('final_word' , final_word)
                         results.append(final_word)
+                results = [self.star_alone_ending(initial_word, r) for r in results]
                 results = list(dict.fromkeys(results))
                 return results
+
+        # Terminaison dans un accord séparé qui est aussi un mot fréquent : on ajoute
+        # l'astérisque (méthode TAO : « pour le suffixe, il suffit d'ajouter l'étoile »).
+        #   passons = PAS/O*PB  (on = OPB)       souhaitons = SWAIT/O*N dans TAO
+        #   peureux = PAOR/AO*  (eux = AO)       volumineux = VLUM/NAO* dans TAO
+        def SUFFIXES_VERBES(self):
+                """SUFFIXES sans les règles io / ion de TAO : les verbes en -ions / -rions gardent
+                /KWROPB (sinon arriverions = …/RAOPB = réunion, exploitions = …/AOPB = ayons)."""
+                if not hasattr(Steno, '_suffixes_verbes'):
+                        t = {k: v for k, v in self.SUFFIXES.items()
+                             if k not in self.ION_ONSETS and k != 'Ej§'}
+                        t['j§'] = '/AOPB|/KWROPB'
+                        Steno._suffixes_verbes = t
+                return Steno._suffixes_verbes
+
+        ION_ONSETS = ({c + 'j§' for c in 'pbtdkgfvSZmnlR'}
+                      | {c + 'j[oO]' for c in 'pbtdkgfvSZmnlR'})
+
+        STARRED_ENDINGS = {
+                'ons': {'OPB': 'O*PB'},
+                'eux': {'AO': 'AO*'},
+        }
+
+        def star_alone_ending(self, initial_word, steno):
+                if not steno or '/' not in steno:
+                        return steno
+                for ortho, strokes in self.STARRED_ENDINGS.items():
+                        if initial_word.word.endswith(ortho):
+                                debut, dernier = steno.rsplit('/', 1)
+                                if dernier in strokes:
+                                        return debut + '/' + strokes[dernier]
+                return steno
+
+
+        def is_split_onset(self, initial_word, steno):
+                """Variante d'un mot d'une seule syllabe dont le premier accord n'a pas de voyelle :
+                la consonne d'attaque est coupée du reste (« moi » = PH/WA au lieu de PHOEU).
+                Ces variantes créent des conflits de frontière (PH = me, WA = va : « me va » -> « moi »).
+                Les variantes de la leçon 41 (PWUL/PW = bulbe) ont une voyelle dans le premier accord.
+                Syllabes : colonne syll_cv du Lexique, séparées par « | »."""
+                syllabes = [s for s in re.split('[-|]', initial_word.syll.strip()) if s]
+                # premier accord = consonnes simples de la main gauche seulement (PH, KR, HR, TPH, W…) ;
+                # les accords de groupes de consonnes (TK-G/ = j, SH-B/ = schn, T-FP/ = tch…) sont voulus.
+                return (len(syllabes) == 1 and '/' in steno
+                        and re.fullmatch('[STKPWHR]+', steno.split('/')[0]) is not None)
 
 
         def basic_transform_by_syllabes(self,initial_word):

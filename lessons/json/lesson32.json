@@ -1,16 +1,19 @@
 {
     "WHROUR": "velours",
-    "WHROEUR": "vouloir"
-}{
+    "WHROEUR": "vouloir",
     "TRAFRBL": "tremble",
     "TOFRB": "tombe",
     "PHAFRBS": "membre",
     "PWOFRB": "bombe",
     "TEUFRBS": "timbre",
     "PHROFRB": "plombe",
-    "ROFRPS": "rompre"
-}{
+    "ROFRPS": "rompre",
     "PAS/*EUFL": "passif",
     "PHAS/*EUFL": "massif",
-    "SPORT/*EUF": "sportive"
+    "SPORT/*EUF": "sportive",
+    "PHOPBT/-R": "monter",
+    "PHOPBR": "ment",
+    "SE": "seillon",
+    "PHAPB": "ment",
+    "ASE": "avion"
 }

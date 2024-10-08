@@ -2,10 +2,9 @@
     "HOELGTS": "hôtel",
     "KARLGTS": "cartel",
     "PHOLGTS": "motel",
-    "PHORLGTS": "mortel"
-}{
+    "PHORLGTS": "mortel",
     "PHORB": "morne",
-    "-FRB": "verne",
+    "TAFRB": "taverne",
     "PRERB": "précis",
     "WOEURB": "voici",
     "PRERBZ": "précise",

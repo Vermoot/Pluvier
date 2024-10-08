@@ -1,3 +1,4 @@
+import re
 from src.log import Log
 from copy import copy
 class Syllabe:
@@ -41,6 +42,11 @@ class Syllabe:
 
         }
 
+
+        # alternatives de main gauche qui démarrent un nouvel accord plutôt que de passer à droite
+        NEW_LEFT_STROKE = {'/TPR', 'TPR'}
+        # seulement après le préfixe re- (R-) : revenir = R-/WHEUR ; souvenir reste SOUFPB/EUR
+        NEW_LEFT_STROKE_AFTER_RE = {'WH'}
 
         LEFT_KEYS = '-/*STKPWHRAO*'
         RIGHT_KEYS = '-/*EUFRPBLGTSDZ'
@@ -265,7 +271,25 @@ class Syllabe:
                         self.already_encoded = True
                         if self.is_right_hand() and len(syllabe.split('|'))>1:
                                 syllabe_split = syllabe.split('|')[1]
-                        if not self.syll_can_enter(syllabe_split, keys):
+                        if self.starts_new_left_stroke(syllabe_split):
+                                # « fr » (ou « ven » après re-) au milieu d'un mot :
+                                dernier = (self.previous.encoded_hand or '').split('/')[-1]
+                                voyelle = re.search('[AOEU*]', dernier)
+                                if voyelle and not re.search('[FRPBLGTSDZ]', dernier[voyelle.end():]):
+                                        # après une voyelle : FR ferme l'accord à droite (offrir = OFR/EUR)
+                                        self.change_hand_to_right()
+                                        keys = self.keys_left
+                                        sounds = self.SOUNDS_RH
+                                        syllabe_split = syllabe.split('|')[1].lstrip('/')
+                                else:
+                                        # accord sans voyelle (préfixe re-) : nouvel accord à gauche,
+                                        # comme en début de mot (refroidir = R-/TPROEUD)
+                                        if dernier and '-' not in dernier and not voyelle:
+                                                self.encoded_hand = '-'      # R → R-
+                                        self.change_hand_to_left(True)
+                                        keys = self.keys_left
+                                        sounds = self.SOUNDS_LH
+                        elif not self.syll_can_enter(syllabe_split, keys):
                                 self.change_hand()
                                 keys =self.keys_left
                                 sounds = self.SOUNDS_LH
@@ -286,6 +310,21 @@ class Syllabe:
                 Log(f'return rest: {rest},not_found:{not_found}')
                 return (rest,not_found)
         
+        def starts_new_left_stroke(self, syllabe_split):
+                """Alternative de main gauche qui commence un accord (« TPR » de « fR ») et ne
+                rentre plus dans l'accord en cours : on la prend dans un nouvel accord à gauche,
+                au lieu de passer à l'alternative de droite (accord isolé « FR »).
+                Limité à NEW_LEFT_STROKE (pas « wa » : moi reste PHOEU), et pour
+                NEW_LEFT_STROKE_AFTER_RE (« WH » de « ven ») au seul préfixe re-."""
+                if not self.is_left_hand() or self.previous is None:
+                        return False
+                if syllabe_split in self.NEW_LEFT_STROKE:
+                        return True
+                if syllabe_split in self.NEW_LEFT_STROKE_AFTER_RE:
+                        dernier = (self.previous.encoded_hand or '').split('/')[-1]
+                        return dernier in ('R', 'R-')
+                return False
+
         def is_first_stroke(self):
                 return not self.previous
                 
