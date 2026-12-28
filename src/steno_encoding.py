@@ -10,12 +10,15 @@ class Steno_Encoding:
                 # start with / : already encoded
                 # start with - : right hand
                 'sjasj§': '/SRAGS', #ciation
+                'wajabl': '/OEUBL',
                 '@v°n' : 'ENVH',
                 'sjal' : '-/FPL',
                 'sal': 'sl',
                 "aOR" : "/ARP",
                 "pRasj§":"/RPGS",
                 'ynik' : 'UBG',
+
+
                 "enER": "EBS",
                 '§ple' : '/OFRPL', # trompe
                 '5ba' : '/EUFRB', # trimb            
@@ -80,12 +83,12 @@ class Steno_Encoding:
                 'ij@' : 'AEN' , # son ian
                 'j@' : 'AEN' , # son ian
                 '@l' : 'ANL', #enleve
-                "RSi" : "VRPB",
+                "RSi" : "-/FRPB",
                 'REj' : '-/RLZ' , #oreille
 
                 "tER": "/TAEUR|TS",  #notaire
                 "EtR" : "-/TS" , #fenetre
-                "RS" : "VRPB",# -rche
+                "RS" : "-/FRPB",# -rche
                 "dZEk" : "-/PBLG",
                 "dZ" : "-/PBLG",
                 "bZEk" : "-/PBLG",
@@ -134,13 +137,13 @@ class Steno_Encoding:
 #                "jO": "ROE",    # fjord # TODO unsure
 #                "jo": "AO",     # bio # TODO Some conflict there. "-R can be read as i" (above), but the diphtongs are more important I guess?
 #                "jO": "RO",     # fjord
-                "j§": "/AO",     # av_ion_
+                "j§": "AOPB",     # av_ion_ (TAO : ion = AOPB dans l'accord)
                 "kw": "KW",
                 'k§' : 'KOPB', # content
 #                "wE": "WAEU",
                 "wE" : "WE",
                 "fR" : "/TPR|/FR",
-                "§t" : "ONT",
+                "§t" : "/OPBT",
                 "@S" : "/AFRPBLG",
                 "5S" : "/EUFRPBLG",
                 '@p' : '/AFRP' , #campe
@@ -177,6 +180,7 @@ class Steno_Encoding:
                 'sal': 'sl',
                 "aOR" : "/ARP",
                 "pRasj§":"/RPGS",
+                'v°n' : 'WH|FPB',   # ven : WH (venir = WHEUR), jamais W-B
                 'ekil' :'KL',
                 "jEn": "/AEB",
                 'Egze' : '/KP',
@@ -204,7 +208,6 @@ class Steno_Encoding:
                 'ij@' : 'AEN' , # son ian
                 'j@' : 'AEN' , # son ian
                 '@l' : 'ANL', #enleve
-                "RSi" : "VRPB",
                 'En' : 'AIB',
                 'eO' : 'OE',
                 'eo' : 'OE',
@@ -222,6 +225,7 @@ class Steno_Encoding:
                 "tR": "TR", #strate
                 "8i": "/AU",     # pluie
                 'ij' : '-/LZ', #ille
+                'waja' : 'OEU', #paille
                 'aj' : '-/LZ', #paille
                 'ej' : '-/LZ', #paille
                 "j2": "/AOEU",   # vieux
@@ -234,7 +238,8 @@ class Steno_Encoding:
 #                "jO": "ROE",    # fjord # TODO unsure
 #                "jo": "AO",     # bio # TODO Some conflict there. "-R can be read as i" (above), but the diphtongs are more important I guess?
 #                "jO": "RO",     # fjord
-                "j§": "/AO",     # av_ion_
+#                "j§": "/AO",     # av_ion_
+                "j§": "AOPB",     # un_ion_ (TAO : ion = AOPB ; avant /KWROPB)
                 "kw": "KW",
                 'k§' : 'KOPB', # content
 #                "wE": "WAEU",
@@ -270,6 +275,9 @@ class Steno_Encoding:
 #                'T' : '*TE',
                 'OU' : 'O*U',
                 '-PB': '-*PB',
+                'OPB': 'O*PB',
+                'AOPB': 'KWROPB',   # /AOPB seul = ayons : verbes en -ions = /KWROPB
+
 #                'AE': '-D',
                 'AE': 'A*E',
                 'AET': 'A*ET',
@@ -369,7 +377,7 @@ class Steno_Encoding:
                                 return list_tuple
 
                         splitted = word.split(sound)
-                        print('splitted' , splitted)
+                        Log('splitted' , splitted)
                         count=0
                                                         
                         for split_word in splitted:
@@ -384,7 +392,7 @@ class Steno_Encoding:
                 return list_tuple
                                 
                 
-        def encode(self, chunks):
+        def encode(self, chunks, initial_word):
                 Log('-- Encode :',self.syllabes)
 
                 self.word_encoded = ""
@@ -453,7 +461,7 @@ class Steno_Encoding:
                         self.word_encoded = self.word_encoded[1:]
                 if self.word_encoded.endswith('/'):
                         self.word_encoded = self.word_encoded[:-1]
-                Log('WORD ENCODED ', self.word_encoded)
+                Log('ici WORD ENCODED ', self.word_encoded)
                 self.word_encoded = self.word_encoded.replace('//','/')
                 
                 if self.needs_star :
@@ -463,7 +471,9 @@ class Steno_Encoding:
                 for alone, replaced_by in self.ALONE_SUFFIXES.items():
                         if self.word_encoded.endswith('/'+alone):
                                 self.word_encoded = re.sub(alone+ '$',replaced_by, self.word_encoded)
-                
+#                if initial_word.is_verb() and self.word_encoded.endswith('/AEU'):
+#                        self.word_encoded = re.sub('AEU$','-S', self.word_encoded)
+
                 return  self.word_encoded
         
 

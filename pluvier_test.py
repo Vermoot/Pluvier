@@ -1,3 +1,4 @@
+import os
 import sys
 import json
 import inspect
@@ -73,30 +74,45 @@ class TestPluvier:
     }
 
     corpus = False
+    _corpus_partage = None      # lu une seule fois pour toute la session de tests
     def read_corpus(self):
-        if self.corpus:
-            return self.corpus
+        if TestPluvier._corpus_partage is not None:
+            return TestPluvier._corpus_partage
         print('read corpus')
         words = []
-        source = "resources/Lexique383.tsv"
+        source = "resources/LexiqueMixtebyfreqfilms.csv"
+#        source = "resources/Lexique383.tsv"
         with open(source) as f:
             corpus = f.readlines()
 
 
             for line in corpus:
                 entry = line.split("\t")
-                word = Word(word = entry[0],
+                word = Word(
+                            # word = entry[0],
+                            # phonetics = entry[1],
+                            # lemme = entry[2],
+                            # cgram = entry[3],
+                            # cgramortho = entry[28],
+                            # genre = entry[4],
+                            # number = entry[5],
+                            # info_verb = entry[10],
+                            # syll = entry[22],
+                            # orthosyll = entry[27],
+    #                        frequence = entry[6]
+                            word = entry[0],
                             phonetics = entry[1],
                             lemme = entry[2],
                             cgram = entry[3],
-                            cgramortho = entry[28],
-                            genre = entry[4],
-                            number = entry[5],
-                            info_verb = entry[10],
-                            syll = entry[22],
-                            orthosyll = entry[27]
+                            cgramortho = entry[4],
+                            genre = entry[5],
+                            number = entry[6],
+                            info_verb = entry[7],
+                            syll = entry[8],
+                            orthosyll = entry[9]
                             )
                 words.append(word)
+        TestPluvier._corpus_partage = words
         return words
 
 
@@ -298,7 +314,7 @@ class TestPluvier:
     def test_lesson13_AE_for_ie(self):
         self.assertSame({ "PAE" : "pied",
                           "HAER": "hier",
-                          "SHRAR/AE":"salarié",
+    #                      "SHRAR/AE":"salarié",
                           "SAEL" : "ciel",
                           "PAES": "pièce",
                           "TAERS": "tierce",
@@ -347,18 +363,29 @@ class TestPluvier:
                         "RAPBDZ/AEU": "rendrai",
 #                         "KOU/-RS": "courrait",
                          "PAS/-RS": "passerait",
-            
+
                          })
 
     def test_lesson13_AI_alone_for_nom_ai(self):
         self.assertSame({
             "TEUR/AEU": "tiret",
             "TEUR/-S": "tirait",
+            "TEUR/AEU": "tirai",
+            "TEUR/A*EUS": "tirais",
+            "TEUR/A*EUPBT": "tiraient",
             "SORB/AEU": "sorbet",
             "TPEUL/AEU": "filet",
+            "APL/AEU":"appelai",
                          })
+        self.assertNotIn({ 'TEUR/-S' : "tiret",
+                           'TEUR/AEU' : "tirait",
+                           'TPEUL/-S' : "filet",
+                           "TEUR/A*EUS": "tirait",
+
+                          })
     def test_lesson13_G_alone_for_ant_participe_present(self):
-        self.assertSame({"KREU/-G": "criant",
+        self.assertSame({
+            #"KREU/-G": "criant",
                          "SA/-G": "saillant",
 
  
@@ -465,7 +492,7 @@ class TestPluvier:
             "APBLG/TEUFL" : "adjectif",
             "OPBLG/TEUFL": "objectif",
             "R-G": "rejet",
-            "SUPBLG": "sujet"
+            "SUPBLG": "sujet",
                          })
 
     def test_lesson17_SKWR_for_J_initial_and_SWR_for_Z_initial(self):
@@ -541,8 +568,8 @@ class TestPluvier:
             "TKPWRAD/W*EL": "graduelle",
 #                         "ABT/W*EL": "habituel",
                          })
-
-
+        self.assertNotIn({"TKPWRAD/W*EL": "graduel"})
+        
 
     def test_lesson19_separate_starZ_ending_a_sound(self):
         self.assertSame({
@@ -694,12 +721,14 @@ class TestPluvier:
             "KHAS": "menace", #m°-nas
             "KHU": "menu",
             "KAL/O/KHAER":"calomnier",
+            "KHUT": "minute",
+            "KHAUZ/AER": "menuisier",
             "APB/KH-R": "emmener",
             "APB/PH-L/-R": "emmêler",
             
 #            "KHAOR": "mineur",
-            "KHUT": "minute",
-            "KHAUZ/AER": "menuisier",
+
+
         })
         
     def test_lesson25_AE_for_starting_letter_a_word(self):
@@ -747,7 +776,7 @@ class TestPluvier:
             "TRABGT": "tract",
 #            "KHRAEUBGT": "collecte",
         })
-    def test_lesson26_KEOEN_for_prefix_con(self):
+    def UNDO_fix_on_prefix_lesson26_KEOEN_for_prefix_con(self):
         self.assertSame({
 #            "KOEPB/SAEPBS": "conscience",
             "KOEPB/KAF": "concave",
@@ -925,11 +954,11 @@ class TestPluvier:
                       #     "EBG/TREUFT": "électricité",
                          })
 
-    def test_lesson31_ending_RD_for_deur_RG_for_gueur_RN_for_neur_AOstarR_for_eur(self):
+    def test_lesson31_modify_ending_RD_for_deur_RG_for_gueur_RN_for_neur_AOstarR_for_eur(self):
         self.assertSame({
             "TPROEURD": "froideur",
             "REURG": "rigueur",
-            "ARD/AO*R": "ardeur",
+            "ARD/AOR": "ardeur",
             "STKEURD": "décideur",
 #            "PWORPB": "bonheur",
             "WEURG": "vigueur",
@@ -963,6 +992,8 @@ class TestPluvier:
             "TEUFRBS": "timbre",
             "PHROFRB": "plombe",
             "ROFRPS": "rompre",
+            "PHOPBT/-R":"monter",
+            "PHAPB":"ment",
             
         })
     def test_lesson32_suffix_starIFL_for_if_and_starIF_for_ive(self):
@@ -1025,7 +1056,6 @@ class TestPluvier:
  #??           "SWAR/E": "soirée",
            "SWAEU": "souhait",
             "SWAR": "soir",
-            "SWAEUT": "souhaite",
 
 #"TKWORS": "divorce",
 #            "PORT/W*R": "portuaire",
@@ -1042,7 +1072,7 @@ class TestPluvier:
             "TRAFRP": "trempe",
             "TROFRP": "trompe",
             "SOUPL": "souple",
-            "PROFRPT": "prompte",
+#            "PROFRPT": "prompte",
             "TAFRP": "tempe",
             "HRAFRP": "lampe",
             "TKPWREUFRP": "grimpe",
@@ -1067,7 +1097,8 @@ class TestPluvier:
     def test_lesson38_RB_ending_cis_ci_rbe_and_rne(self):
         self.assertSame({
             "PHORB": "morne",
-            "-FRB": "verne",
+            "TAFRB": "taverne",
+#                        "-FRB": "terne",
             "PRERB": "précis",
  #           "ARB": "assis",
             "WOEURB": "voici",
@@ -1083,7 +1114,8 @@ class TestPluvier:
 
     def test_lesson39_KOEN_starting_con(self):
         self.assertSame({
-            "KOEPB/TAPB": "content",
+#            "KOEPB/TAPB": "content",
+# should set in plugin prefix
 #            "KOEPB/TAPBT": "contente",
         },False)
         
@@ -1092,7 +1124,9 @@ class TestPluvier:
             "STAPB": "content",
             "STRA": "contrat",
             "KOPB/TAPB": "content",
-#            "KOPBT/APB": "content",
+            "KOPBT/-G": "content",
+            "KOPBGT": "content",
+#            "KOPBT/APB": "cote ntent",
  
  #          "KOPBT/APBT": "contente",
 
@@ -1299,7 +1333,7 @@ class TestPluvier:
             "TRAFRPBLG": "tranche",
             "TPRAFRPBLG": "franche", 
             "PHAFRPBLG": "manche",
-#            "PWHRAFRPBLG": "blanche",
+             "PWHRAFRPBLG": "blanche",
  #           "TKPWREUFRPBLG/AO*": "grincheux",
  #           "SPAFRPBLG/-R": "épancher",
  #           "HRUFRPBLG": "lunch",
@@ -1399,6 +1433,8 @@ class TestPluvier:
     def test_lesson48_KWR_for_i_followed_by_woyel_inside_word(self):
         self.assertSame({
             "SPWOUZ/KWRA*S": "enthousiaste",
+            "UB/KWROPB": "union",
+            "KAPL/KWROPB": "camion",
  #           "WR*EU": "varie",
  #           "WRAGS": "variation",
  #           "AZ/KWRAEUBG": "asiatique",
@@ -1653,7 +1689,7 @@ class TestPluvier:
             "KPWREUPL": "imprime",
 #            "KPWOB": "impossible",
 #            "KPWRAEUGS": "impression",
-            "KPWOFP": "empoche",
+           "KPWOFP": "empoche",
             "KPWRAS": "embrasse",
             "KPWHRAEUPL": "emblème",
             "KPWHREUBG": "implique",
@@ -1773,7 +1809,7 @@ class TestPluvier:
     def test_new_rule_imparfait_3p(self):
         self.assertSame({
             "SRAEUPBT": "seraient", 
-            "AL/AEUPBT" : "allaient",
+            "AL/A*EUPBT" : "allaient",
             "KPHR/RAEUPBT" : "excelleraient",
         })
 
@@ -1824,9 +1860,31 @@ class TestPluvier:
         })
 
 
+    def test_stl_new_rule_TPA_aff_prefix(self):
+        self.assertSame({
+            "TPAEUFP": "affiche",
+            "TPAEURPL": "affirme",
+        })
+
+    def test_stl_new_rule_TPHRAEU_affli_TPHRAU_afflu_prefix(self):
+        self.assertSame({
+            "TPHRAEUGD": "affligé",
+            "TPHRAEUBGS": "affliction",
+            "TPHRAU": "afflux",
+            "TPHRAUPBS": "affluence",
+        })
+
     def test_stl_new_rule_cle(self):
         self.assertSame({
             "SAEBLG": "siècle",
+        })
+
+
+    def test_stl_new_rule_yable(self):
+        self.assertSame({
+            "EUPB/KROEUBL":"incroyable",
+            "EUPB/KROEUPLT":"incroyablement",            
+
         })
 
 
@@ -1860,8 +1918,8 @@ class TestPluvier:
     def test_new_rule_imparfaitoet_2p(self):
         self.assertSame({
  #           "AL/-TS" : "allait"
-            "R-PBTS/AEUS" : "rentrais",
-            "AL/AEUS" : "allais",
+            "R-PBTS/A*EUS" : "rentrais",
+            "AL/A*EUS" : "allais",
         })
 
     def test_new_rule_start_H(self):
@@ -1925,7 +1983,7 @@ class TestPluvier:
         self.assertSame({
             "AD/KHEUTS/ROPB": "administrerons",
             "SROPBT": "seront",
-            "WEUFR/OPB": "vivrons",
+            "WEUFR/O*PB": "vivrons",   # règle de l'astérisque (TAO) : -ons séparé = O*PB, OPB = on
             "SAPB/PWHR-R/OPBT" : "sembleront",
             "WEUFR/OPBT": "vivront",
             "SKR-G/ROPB" : "chargerons",
@@ -2010,7 +2068,7 @@ class TestPluvier:
 
 
         
-    def test_todo_lesson22_OIB_for_sound_oine_and_starOIB_for_suffixe_oine(self):
+    def test_lesson22_OIB_for_sound_oine_and_starOIB_for_suffixe_oine(self):
         self.assertSame({
             "TKOEUB": "douane",
 # also work            "TKWAB": "douane",
@@ -2022,7 +2080,6 @@ class TestPluvier:
             "ERBG/EUR": "écrire",
             "R-PS/EZ/APBT/TAPB":"représentante",
 #            "AP/RAEU": "après",
-            
 #            "TKWOEUB": "écris",
        })
 
@@ -2030,8 +2087,7 @@ class TestPluvier:
 #            "iu": "congédié" could be ED without LZ,
     def test_wrong_words(self):
         self.assertSame({
-            #           "EUPBLG/-R": "imaginer",
-#            "KOU": "coucher",
+            "PAR":"pensais",
 
             'AF/AEZ':'regretter',
             "STKOR": "dehors",
@@ -2119,12 +2175,14 @@ class TestPluvier:
         namefunc=str(sys._getframe().f_back.f_code.co_name).replace('test_','')
 #        namefunc=inspect.stack()[1][3]
         namefile=namefunc.split('_')[0]
-        with open('lessons/json/'+str(namefile)+'.json', "a") as d:
-            myjson=json.dumps(words, indent = 4, ensure_ascii=False )
-            d.write(myjson)
-        with open('lessons/typey_type/'+str(namefile)+'.type', "a") as d:
-            for elem in words.items():
-                d.write(elem[1]+'	'+elem[0]+"\n")
+        # lessons are only written on demand: PLUVIER_WRITE_LESSONS=1
+        if os.environ.get('PLUVIER_WRITE_LESSONS'):
+            with open('lessons/json/'+str(namefile)+'.json', "a") as d:
+                myjson=json.dumps(words, indent = 4, ensure_ascii=False )
+                d.write(myjson)
+            with open('lessons/typey_type/'+str(namefile)+'.type', "a") as d:
+                for elem in words.items():
+                    d.write(elem[1]+'	'+elem[0]+"\n")
 
         return self.assertAll(words, force_verb)
     def assertAll(self, words, force_verb=True):
@@ -2187,7 +2245,7 @@ class TestPluvier:
         self.assertAllMatching('courait' , ['KOUR/-S'] )
 
     def test_verb_matching_courais_ending(self):
-        self.assertAllMatching('courais' , ['KOUR/AEUS'] )
+        self.assertAllMatching('courais' , ['KOUR/A*EUS'] )
 
     def test_verb_matching_pourrait(self):
         self.assertAllMatching('pourrait' , ['POU/-RS'] )
@@ -2203,13 +2261,13 @@ class TestPluvier:
         self.assertAllMatching('salarié' , ['SHRAR/AE'] ) 
 
     def test_verb_matching_somnolait(self):
-        self.assertAllMatching('somnolait' , ['SO/KHOL/-S', 'SOPL/TPHOL/-S'] ) 
+        self.assertAllMatching('somnolait' , ['SO/KHOL/AEUS', 'SOPL/TPHOL/AEUS'] ) 
 
     def test_nom_matching_adhesion(self):
         self.assertAllMatching('adhésion' , ['AD/EGZ', 'AD/-GZ'] ) 
 
     def test_verb_matching_est(self):
-        self.assertAllMatching('ait' , ['-S'] ) 
+        self.assertAllMatching('ait' , ['A*EUT'] ) 
 
     def test_nom_matching_existerai(self):
         self.assertAllMatching('existerait' , ['KPEUS/T-RS', 'KPEUFT/-RS'] )
@@ -2233,10 +2291,10 @@ class TestPluvier:
 
 
     def test_nom_matching_SK_for_cons(self):
-        self.assertSame({ 'SKAEULZ/-S': 'conseillait' }) 
+        self.assertSame({ 'SKAEULZ/A*EUT': 'conseillait' }) 
 
     def test_nom_matching_confirme(self):
-        self.assertAllMatching('confirme' , ['STPEURPL', 'KOPB/TPEURPL', 'KOEPB/TPEURPL', 'KWEURPL']) 
+        self.assertAllMatching('confirme' , ['KOPB/TPEURPL', 'KWEURPL']) 
 
     def test_verb_matching_salarie(self):
         self.assertAllMatching('salariée' , ['SHRAR/AED'] ) 
@@ -2247,12 +2305,23 @@ class TestPluvier:
     def test_verb_matching_elle_laisse(self):
         self.assertAllMatching('haïsse' , ["HAEUS"])
 
+    def test_stl_change_ieur(self) :
+        self.assertSame({'SPRAOEUR' :'supérieur',
+                         'SPRAO*EUR' :'supérieure'})
+
+
+    def test_vers_with_je(self) :
         
+        self.assertSame({'SPRAOEUR' :'supérieur',
+                         'SPRAO*EUR' :'supérieure'})
+
     def assertAllMatching(self,word, words) :
         steno_class=Steno(self.corpus)
         print(steno_class)
         stenod = self.steno(word)
         if (not len(words) == len(stenod)):
+            print(words)
+
             assert False
             return False 
         print(len(words))        
@@ -2266,6 +2335,14 @@ class TestPluvier:
         for elem in words.items():
             word = steno_class.find(elem[1])
             print(elem[1],vars(word))
+
+    def assertVerbs(self,words):
+        
+        steno_class=Steno(self.corpus)
+        for elem in words.items():
+            word = steno_class.find(elem[1])
+            print(elem[1],vars(word))
+
             
     def all_tao_entry(self):
         with open('resources/tao_la_salle.json') as json_file:

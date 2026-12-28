@@ -3,9 +3,11 @@
 import sys
 import json
 import numpy as np
-import json
 
 from src.steno import Steno
+from src.log import Log
+
+Log.activate = False  # logging prints hundreds of lines per word
 from src.steno import Word
 
 class Dictionary:
@@ -13,7 +15,8 @@ class Dictionary:
     picked = []
     words = []
 
-    source = "resources/LexiqueClean-byfreqfilms.csv"
+#    source = "resources/LexiqueClean-byfreqfilms.csv"
+    source = "resources/LexiqueMixtebyfreqfilms.csv"
     def read_corpus(self):
         words = []
         first_line = True
@@ -25,18 +28,18 @@ class Dictionary:
                     first_line = False
                     continue
                 entry = line.split("\t")
-                word = Word(word = entry[0],
-                            phonetics = entry[1],
-                            lemme = entry[2],
-                            cgram = entry[3],
-                            cgramortho = entry[28],
-                            genre = entry[4],
-                            number = entry[5],
-                            info_verb = entry[10],
-                            syll = entry[22],
-                            orthosyll = entry[27],
-                            frequence = entry[6]
-                            )
+                word = Word(
+                    word = entry[0],
+                    phonetics = entry[1],
+                    lemme = entry[2],
+                    cgram = entry[3],
+                    cgramortho = entry[4],
+                    genre = entry[5],
+                    number = entry[6],
+                    info_verb = entry[7],
+                    syll = entry[8],
+                    orthosyll = entry[9]
+                )
                 words.append(word)
                 
         return words
@@ -72,7 +75,7 @@ class Dictionary:
         self.words.sort(key=lambda x: x.frequence, reverse=True)
 #        for word in self.words :
 #            print(word.frequence)
-#        self.words = self.words[:60000]
+#        self.words = self.words[:1000]
         with open('resources/alone.json') as json_file:
             tao = json.load(json_file)
 
@@ -86,7 +89,12 @@ class Dictionary:
 #            if word.is_verb() and not word.is_infinitif():
 #                continue
             for steno in np.unique(self.steno(word)):
+                current_word = word.word
                 if steno in tao.keys():
+                    continue
+                # mot d'une syllabe dont l'attaque est coupée (moi = PH/WA) : jamais générée,
+                # conflit de frontière (PH = me, WA = va). Voir Steno.is_split_onset.
+                if self.steno_class.is_split_onset(word, steno):
                     continue
 #                steno = steno.replace("'","\'")
                 #                    print(steno)
@@ -98,19 +106,25 @@ class Dictionary:
                         continue
  
                     original = steno
-                    #if  '*' not in steno:
-                     #   steno = self.steno_class.add_star_on_word(steno)
+
+                    # imparfait: the 3s form (-ait) takes the -S stroke from the 1s/2s form (-ais)
+                    if (steno.endswith('-S') and word.word.endswith('ait') and translated_word[steno].endswith('ais')):
+                        current_word = translated_word[original]
+                        translated_word[original] = word.word
+
+                    if  '*' not in steno and word.is_feminin():
+                        steno = self.steno_class.add_star_on_word(steno)
                     if steno in translated_word :
                         if steno not in duplicated:
                             duplicated[steno] = []
                             duplicated[steno].append(translated_word[original])
-                        if word.word not in duplicated[steno]:
-                            duplicated[steno].append(word.word)
+                        if current_word not in duplicated[steno]:
+                            duplicated[steno].append(current_word)
                         if translated_word[steno]  not in duplicated[steno]:
                             duplicated[steno].append(translated_word[steno])
                         continue
                     
-                translated_word[steno] = word.word
+                translated_word[steno] = current_word
 
 #                    d.write("'"+steno + "':'"+ word.word+"',\n")
 #        translated_word = self.append_tao(translated_word)

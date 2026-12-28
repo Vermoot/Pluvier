@@ -1,9 +1,10 @@
 {
     "PHAFRPB": "marche",
     "AFRPB/T*BG": "architecte",
-    "TPOUFRPB": "fourche"
-}{
+    "TPOUFRPB": "fourche",
     "TRAFRPBLG": "tranche",
     "TPRAFRPBLG": "franche",
-    "PHAFRPBLG": "manche"
+    "PHAFRPBLG": "manche",
+    "PWHRAFRPBL": "blanche",
+    "PWHRAFRPBLG": "blanche"
 }

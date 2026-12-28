@@ -1,101 +1,122 @@
 #!/usr/bin/python
 # coding: utf-8
-import sys
+# Generate resources/dicofr-plural.json: the plural of a word is the steno of
+# its singular with -S added to the last stroke (-Z when the stroke already
+# ends with -S or -D, or when the -S version is taken).
+# Words are read from most to least frequent: the first one keeps the steno.
+# Stenos already used by another dictionary are never reused.
 import json
-import numpy as np
-import json
+import re
 
-from src.steno import Steno
-from src.steno import Word
+SOURCE = "resources/LexiqueMixtebyfreqfilms.csv"
+DICTIONARIES = [
+    'alone.json', 'dicofr.json', 'verbs.json', 'tao_la_salle.json',
+    'abbrev.json', 'simplify.json', 'casecat_recovered.json',
+    'tao_la_salle_simple.json', 'expressions.json', 'particles.json',
+]
+# a stroke that contains one of these already reached the right hand
+RIGHT_HAND_MARKERS = re.compile(r'[AOEU*-]')
+# right-hand keys after which S can still be added (steno order: FRPBLGTSDZ)
+BEFORE_S = set('AOEU*-FRPBLGT')
+VALID_STROKE = re.compile(r'^#?S?T?K?P?W?H?R?A?O?[*-]?E?U?F?R?P?B?L?G?T?S?D?Z?$')
 
-class Dictionary:
 
-    picked = []
-    words = []
+def is_valid(steno):
+    return all(VALID_STROKE.match(stroke) for stroke in steno.split('/'))
 
-    source = "resources/Lexique383.tsv"
-    def read_corpus(self):
-        words = []
-        first_line = True
-        with open(self.source) as f:
-            corpus = f.readlines()
-            
-            for line in corpus:
-                if first_line:
-                    first_line = False
-                    continue
-                entry = line.split("\t")
-                word = Word(word = entry[0],
-                            phonetics = entry[1],
-                            lemme = entry[2],
-                            cgram = entry[3],
-                            cgramortho = entry[28],
-                            genre = entry[4],
-                            number = entry[5],
-                            info_verb = entry[10],
-                            syll = entry[22],
-                            orthosyll = entry[27],
-                            frequence = entry[6]
-                            )
-                words.append(word)
-                
-        return words
 
-    def generate(self) :
-        # with open('resources/dicofr.json') as json_file:
-        #     data = json.load(json_file)
-        # translated_word = self.append_tao(data)
-        # return True
-        self.words = self.read_corpus()
-
-        self.words.sort(key=lambda x: x.frequence, reverse=True)
-#        for word in self.words :
-#            print(word.frequence)
-#        self.words = self.words[:6000]
-
-        with open('resources/dicofr.json') as json_file:
-            dicofr = json.load(json_file)
-        with open('resources/verbs.json') as json_file:
-            verbs= json.load(json_file)
-
-        translated_word = {}
-        duplicated = {}
-
-        for word in self.words:
-            if not word.is_plural():
+def read_plurals():
+    plurals = []
+    seen = set()
+    with open(SOURCE) as f:
+        f.readline()
+        for line in f:
+            entry = line.split("\t")
+            word, number = entry[0], entry[6]
+            if number != 'p' or word in seen:
                 continue
-            for steno, val in dicofr.items():
-                if val != word.lemme:
-                    continue
-                if (steno[-1] == 'S') or ( steno[-1] == 'D'):
-                    if (steno+'Z' in dicofr) or (steno+'Z' in verbs) :
-                        duplicated[steno+'Z'] = word.word
-                        continue
-
-                    translated_word[steno+'Z'] = word.word
-                    continue
-                if steno[-1] == 'Z':
-                    duplicated[steno] = word.word
-                    continue
-                if steno+'S' in dicofr:
-                    duplicated[steno+'S'] = word.word 
-                    continue
-
-                if steno+'S' in verbs:
-                    duplicated[steno+'S'] = word.word 
-                    continue
+            if not (word.endswith('s') or word.endswith('x')):
+                continue
+            seen.add(word)
+            plurals.append((word, entry[2]))
+    return plurals
 
 
-                translated_word[steno+'S'] = word.word
+def add_to_last_stroke(steno, key):
+    strokes = steno.split('/')
+    last = strokes[-1]
+    if not RIGHT_HAND_MARKERS.search(last):
+        last = last + '-'
+    strokes[-1] = last + key
+    return '/'.join(strokes)
 
-            
 
-#                    d.write("'"+steno + "':'"+ word.word+"',\n")
-        json_object = json.dumps(translated_word, indent = 4, ensure_ascii=False )
-        dup_object = json.dumps(duplicated, indent = 4, ensure_ascii=False )
-        with open('resources/dup-plural.json', "w") as d:
-            d.write(dup_object)
-        with open('resources/dicofr-plural.json', "w") as d:
-            d.write(json_object)
+def plural_stenos(steno):
+    last = steno.split('/')[-1]
+    candidates = []
+    if not RIGHT_HAND_MARKERS.search(last) or last[-1] in BEFORE_S:
+        candidates.append(add_to_last_stroke(steno, 'S'))
+    if not last.endswith('Z'):
+        candidates.append(add_to_last_stroke(steno, 'Z'))
+    # the last stroke is full (ends with -Z): plural on its own stroke
+    candidates.append(steno + '/-Z')
+    return [c for c in candidates if is_valid(c)]
 
-Dictionary().generate()
+
+def find_singular(word, lemme, by_word):
+    candidates = [word[:-1]]
+    if word.endswith('aux'):
+        candidates.append(word[:-3] + 'al')
+    candidates.append(lemme)
+    for singular in candidates:
+        for spelling in (singular, singular.replace('oe', 'œ')):
+            if spelling in by_word:
+                return spelling
+    return None
+
+
+def generate():
+    used = {}
+    by_word = {}
+    for name in DICTIONARIES:
+        with open('resources/' + name) as f:
+            for steno, word in json.load(f).items():
+                used.setdefault(steno, word)
+                by_word.setdefault(word, []).append(steno)
+
+    translated_word = {}
+    duplicated = {}
+    no_singular = []
+
+    for word, lemme in read_plurals():
+        if word in by_word or word.replace('oe', 'œ') in by_word:
+            continue
+        singular = find_singular(word, lemme, by_word)
+        if singular is None:
+            no_singular.append(word)
+            continue
+        found = False
+        blocked = []
+        for steno in by_word[singular]:
+            for candidate in plural_stenos(steno):
+                owner = used.get(candidate) or translated_word.get(candidate)
+                if owner is None:
+                    translated_word[candidate] = word
+                    found = True
+                    break
+                if owner != word:
+                    blocked.append({candidate: owner})
+        if not found:
+            duplicated[word] = blocked
+
+    with open('resources/dicofr-plural.json', "w") as d:
+        d.write(json.dumps(translated_word, indent=4, ensure_ascii=False))
+    with open('resources/dup-plural.json', "w") as d:
+        d.write(json.dumps({'blocked': duplicated, 'no_singular': no_singular},
+                           indent=4, ensure_ascii=False))
+    print('plurals', len(set(translated_word.values())), 'entries', len(translated_word),
+          'blocked', len(duplicated), 'no singular', len(no_singular))
+
+
+if __name__ == '__main__':
+    generate()

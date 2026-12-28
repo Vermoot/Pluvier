@@ -4,37 +4,29 @@
     "EPLT": "élément",
     "WEUFPLT": "vivement",
     "TKPWRAFPLT": "gravement",
-    "UBG/-PLT": "uniquement"
-}{
+    "UBG/-PLT": "uniquement",
     "R-FZ": "refuse",
-    "R-FL/UZ": "refuse"
-}{
+    "R-FL/UZ": "refuse",
     "WHAPLT": "finalement",
     "PROB/APLT": "probablement",
-    "PWREUFPLT": "brièvement"
-}{
+    "PWREUFPLT": "brièvement",
     "TPHREUPL": "film",
     "PWHRUB": "bulbe",
     "PWUL/PW": "bulbe",
     "WHRAF": "valve",
     "WAL/W": "valve",
-    "SEULG": "sigle"
-}{
+    "SEULG": "sigle",
     "TPHARBG": "nacre",
     "AFRBGS": "ancre",
-    "KAFRBGS": "cancre"
-}{
+    "KAFRBGS": "cancre",
     "OFRBLG": "oncle",
     "EUFRBLG/U": "inclus",
     "EUFRBG/A*E": "inquiet",
     "EUPB/KAET": "inquiète",
     "EUFRBG/A*ET": "inquiète",
-    "PET/OFRBLG": "pétoncle"
-}{
+    "PET/OFRBLG": "pétoncle",
     "OFRLG": "ongle",
     "TREUFRLG": "tringle",
-    "AFRLG": "angle"
-}{
-    "EPB/WEU": "envie",
-    "AFRBGS": "ancre"
+    "AFRLG": "angle",
+    "EPB/WEU": "envie"
 }
